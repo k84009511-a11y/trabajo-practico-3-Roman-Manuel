@@ -86,10 +86,10 @@ function renderCards(charactersList) {
             <div class="card h-100 shadow-sm border-0">
                 <img src="${imageUrl}" class="card-img-top p-3 bg-white" style="height: 250px; object-fit: contain;" alt="${char.name}" onerror="this.src='https://placehold.co/250x250?text=Error+Img'">
                 <div class="card-body d-flex flex-column">
-                    <h5 class="card-title fw-bold">${char.name}</h5> [cite: 30]
-                    <p class="card-text text-muted mb-1"><strong>Ocupación:</strong> ${char.occupation || 'N/A'}</p> [cite: 31]
+                    <h5 class="card-title fw-bold">${char.name}</h5> 
+                    <p class="card-text text-muted mb-1"><strong>Ocupación:</strong> ${char.occupation || 'N/A'}</p> 
                     <p class="card-text mb-3">
-                        <span class="badge ${badgeColor}">${char.status || 'Unknown'}</span> [cite: 32]
+                        <span class="badge ${badgeColor}">${char.status || 'Unknown'}</span> 
                     </p>
                     <button class="btn btn-warning mt-auto fw-bold btn-detail" data-id="${char.id}">Ver detalle</button> 
                 </div>
