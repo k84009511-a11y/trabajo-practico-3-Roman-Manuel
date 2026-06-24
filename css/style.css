@@ -35,8 +35,36 @@
     box-shadow: 4px 4px 0px #202020;
 }
 
-/* Recuadro destacado para la frase característica */
+
 .modal-body .bg-light {
     background-color: #fffde7 !important;
     border: 2px solid #ffca28;
+}
+
+
+#search-form {
+    background-color: #ffffff;
+    padding: 16px;
+    border: 2px solid #202020;
+    border-radius: 12px;
+    box-shadow: 4px 4px 0px #202020;
+}
+
+
+#search-input:focus {
+    border-color: #ffca28;
+    box-shadow: 0 0 0 0.25rem rgba(255, 202, 40, 0.35);
+}
+
+
+#search-form .btn {
+    border: 2px solid #202020;
+    font-weight: 700;
+    box-shadow: 2px 2px 0px #202020;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#search-form .btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #202020;
 }
