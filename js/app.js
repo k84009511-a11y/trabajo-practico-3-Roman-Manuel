@@ -3,7 +3,7 @@ const API_BASE_URL = 'https://thesimpsonsapi.com/api/characters';
 const CDN_IMAGE_BASE = 'https://cdn.thesimpsonsapi.com/500'; 
 
 
-let allCharacters = [];
+let lospersonajes = [];
 
 
 const container = document.getElementById('characters-container');
@@ -31,21 +31,21 @@ async function loadInitialCharacters() {
         
 
         if (Array.isArray(data)) {
-            allCharacters = data;
+            lospersonajes = data;
         } else if (data && Array.isArray(data.characters)) {
-            allCharacters = data.characters;
+            lospersonajes = data.characters;
         } else if (data && Array.isArray(data.data)) {
-            allCharacters = data.data;
+            lospersonajes = data.data;
         } else {
-            allCharacters = Object.values(data).find(val => Array.isArray(val)) || [];
+            lospersonajes = Object.values(data).find(val => Array.isArray(val)) || [];
         }
         
-        if (allCharacters.length === 0) {
+        if (lospersonajes.length === 0) {
             throw new Error('La API no devolvió una lista de personajes válida.');
         }
         
 
-        renderCards(allCharacters);
+        renderCards(lospersonajes);
         
     } catch (error) {
         container.innerHTML = '';
@@ -110,7 +110,7 @@ function handleSearch(event) {
     }
     
 
-    const filtered = allCharacters.filter(char => 
+    const filtered = lospersonajes.filter(char => 
         char.name && char.name.toLowerCase().includes(query)
     );
     
@@ -125,5 +125,91 @@ function clearResults() {
 function resetSearch() {
     searchInput.value = '';
     errorMessage.textContent = '';
-    renderCards(allCharacters);
+    renderCards(lospersonajes);
+}
+
+
+
+container.addEventListener('click', (event) => {
+    if (event.target.classList.contains('btn-detail')) {
+        const characterId = event.target.getAttribute('data-id');
+        if (characterId) {
+            loadCharacterDetail(characterId);
+        }
+    }
+});
+
+
+async function loadCharacterDetail(id) {
+    try {
+        
+        const response = await fetch(`${API_BASE_URL}/${id}`);
+        if (!response.ok) throw new Error('No se pudo obtener el detalle del personaje.');
+
+        const characterData = await response.json();
+        
+        
+        showModal(characterData);
+
+    } catch (error) {
+        alert(`Error al cargar el detalle: ${error.message}`);
+        console.error("Error en el detalle:", error);
+    }
+}
+
+
+function showModal(char) {
+    const modalContentBody = document.getElementById('modal-content-body');
+    if (!modalContentBody) return;
+
+
+    let imageUrl = 'https://placehold.co/250x250?text=No+Image';
+    if (char.portrait_path && typeof char.portrait_path === 'string') {
+        const cleanPath = char.portrait_path.startsWith('/') ? char.portrait_path : `/${char.portrait_path}`;
+        imageUrl = `${CDN_IMAGE_BASE}${cleanPath}`;
+    }
+
+
+    let phraseHtml = '<p class="card-text text-muted italic">\"¡No tengo frases registradas!\"</p>';
+    if (char.phrases && Array.isArray(char.phrases) && char.phrases.length > 0) {
+
+        phraseHtml = `<p class="fs-5 text-dark fw-semibold italic">"${char.phrases[0]}"</p>`;
+    } else if (typeof char.phrases === 'string' && char.phrases.trim() !== '') {
+        phraseHtml = `<p class="fs-5 text-dark fw-semibold italic">"${char.phrases}"</p>`;
+    }
+
+    const badgeColor = char.status === 'Alive' ? 'bg-success' : 'bg-danger';
+
+   
+    modalContentBody.innerHTML = `
+        <div class="modal-header bg-warning text-dark">
+            <h5 class="modal-title fw-bold" id="characterModalLabel">${char.name || 'Detalle del Personaje'}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+            <img src="${imageUrl}" class="img-fluid rounded mb-3 shadow-sm" style="max-height: 300px; object-fit: contain;" alt="${char.name}" onerror="this.src='https://placehold.co/250x250?text=Error+Img'">
+            
+            <div class="text-start px-3">
+                <p class="mb-2"><strong>Ocupación:</strong> ${char.occupation || 'N/A'}</p>
+                <p class="mb-2"><strong>Edad:</strong> ${char.age || 'Desconocida'} años</p>
+                <p class="mb-2"><strong>Fecha de Nacimiento:</strong> ${char.birthdate || char.birth || 'N/A'}</p>
+                <p class="mb-2"><strong>Género:</strong> ${char.gender || 'N/A'}</p>
+                <p class="mb-3"><strong>Estado:</strong> <span class="badge ${badgeColor}">${char.status || 'Unknown'}</span></p>
+                
+                <hr>
+                <div class="bg-light p-3 rounded border-start border-warning border-4 text-center">
+                    <h6 class="text-muted fw-bold mb-1">Frase Característica:</h6>
+                    ${phraseHtml}
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+    `;
+
+   
+    const characterModalElement = document.getElementById('characterModal');
+    const modalInstance = bootstrap.Modal.getInstance(characterModalElement) || new bootstrap.Modal(characterModalElement);
+    modalInstance.show();
 }
